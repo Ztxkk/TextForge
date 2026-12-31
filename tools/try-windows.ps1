@@ -1,22 +1,29 @@
-# Uses the built program like a person would: types, saves, crashes, restores, registers.
+# Uses the built program: types, saves, crashes, restores, registers.
 #   tools\try-windows.ps1 -Exe target\release\textforge.exe -Out pictures
+# The window does not need the focus. Keys are sent to it directly, and menus are used like a screen reader does.
+# Do not type while it runs, the window would get those keys as well.
 param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$Out)
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms, UIAutomationClient, UIAutomationTypes
 Add-Type -Namespace Native -Name Window -MemberDefinition @'
-[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int command);
+[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l);
+[DllImport("user32.dll")] public static extern short VkKeyScan(char c);
+[DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code, uint type);
 '@
 $Exe = (Resolve-Path $Exe).Path
 New-Item -ItemType Directory -Force $Out | Out-Null
 $work = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid())
-New-Item -ItemType Directory $work | Out-Null
+New-Item -ItemType Directory "$work\home" | Out-Null
 $env:TEXTFORGE_HOME = "$work\home"
+Set-Content "$work\home\settings.toml" 'language = "en"'
 
 function Expect($what, [scriptblock]$check) {
-    foreach ($i in 1..300) { if (& $check) { return }; Start-Sleep -Milliseconds 100 }
+    $end = (Get-Date).AddSeconds(30)
+    while ((Get-Date) -lt $end) { if (& $check) { return }; Start-Sleep -Milliseconds 100 }
     Get-Process textforge -ErrorAction SilentlyContinue | Format-Table Id, MainWindowTitle, Path | Out-Host
     Get-Content "$work\home\state\textforge.log" -ErrorAction SilentlyContinue | Out-Host
+    if ($env:CI) { Save-Picture 'failed' }
+    Get-Process textforge -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Exe } | Stop-Process -Force
     throw "failed: $what"
 }
 function Open-Window($arguments) {
@@ -29,55 +36,79 @@ function Open-Window($arguments) {
             Where-Object { $_.Path -eq $Exe -and $_.MainWindowTitle -like '*TextForge' } | Select-Object -First 1
         $process
     }
-    Start-Sleep 2
-    # Windows does not let every program come to the front. A window that is restored may do so.
-    $window = $process.MainWindowHandle
-    Expect 'the focus' {
-        if ([Native.Window]::GetForegroundWindow() -eq $window) { return $true }
-        [Native.Window]::ShowWindow($window, 6) | Out-Null
-        [Native.Window]::ShowWindow($window, 9) | Out-Null
-        (New-Object -ComObject WScript.Shell).AppActivate($process.Id) | Out-Null
-        Start-Sleep -Milliseconds 300
-        [Native.Window]::GetForegroundWindow() -eq $window
-    }
-    Start-Sleep -Milliseconds 500
+    $script:window = $process.MainWindowHandle
+    Start-Sleep 1
 }
-function Send($keys) { [Windows.Forms.SendKeys]::SendWait($keys); Start-Sleep -Milliseconds 300 }
+function Send-Text($text) {
+    # WM_NCACTIVATE and WM_SETFOCUS: the window reacts to keys as if it was in front.
+    [Native.Window]::PostMessage($window, 0x86, 1, 0) | Out-Null
+    [Native.Window]::PostMessage($window, 0x07, 0, 0) | Out-Null
+    Start-Sleep -Milliseconds 300
+    foreach ($c in $text.ToCharArray()) {
+        $key = [Native.Window]::VkKeyScan($c) -band 0xff
+        $scan = [int64][Native.Window]::MapVirtualKey($key, 0) -shl 16
+        [Native.Window]::PostMessage($window, 0x100, $key, $scan -bor 1) | Out-Null
+        Start-Sleep -Milliseconds 40
+        [Native.Window]::PostMessage($window, 0x101, $key, $scan -bor 0xC0000001L) | Out-Null
+        Start-Sleep -Milliseconds 20
+    }
+}
+function Use-Menu($menu, $item) {
+    foreach ($name in $menu, $item) {
+        $same = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $name
+        Expect "the menu entry $name" {
+            $root = [Windows.Automation.AutomationElement]::FromHandle($window)
+            $script:entry = $root.FindFirst([Windows.Automation.TreeScope]::Descendants, $same)
+            $entry
+        }
+        $entry.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
+}
 function Save-Picture($name) {
     $size = [Windows.Forms.SystemInformation]::VirtualScreen.Size
     $picture = New-Object Drawing.Bitmap $size.Width, $size.Height
-    [Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $size)
-    $picture.Save("$Out\$name.png")
+    try {
+        [Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $size)
+        $picture.Save("$Out\$name.png")
+    } catch { "no picture: $_" }
 }
 
 $file = "$work\a.txt"
+# While Windows puts the new file in the place of the old one, there is none for a moment.
+function Read-File { try { [IO.File]::ReadAllText($file) } catch [IO.IOException] { '' } }
 [IO.File]::WriteAllText($file, "first line`r`n")
 Open-Window "`"$file`""
-Send 'Hello '
-Send '^s'
-Expect 'saving' { [IO.File]::ReadAllText($file) -eq "Hello first line`r`n" }
-Send '^{END}not saved'
+Send-Text 'hello '
+Expect 'the typed text' { $process.Refresh(); $process.MainWindowTitle -eq '*a.txt - TextForge' }
+Use-Menu 'File' 'Save'
+Expect 'saving' { (Read-File) -eq "hello first line`r`n" }
+Send-Text 'not saved '
 Start-Sleep 2
-Save-Picture 'windows'
+# Pictures show the whole screen, so they are only taken on a build server.
+if ($env:CI) { Save-Picture 'windows' }
 
 # The process ends without a warning. Nothing may be lost.
 $process.Kill(); $process.WaitForExit()
+if ((Read-File) -like '*not saved*') { throw 'the file was changed without a command' }
 Open-Window
-Expect 'the text that was not saved' { Send '^a'; Send '^c'; (Get-Clipboard -Raw) -like '*not saved' }
-if ([IO.File]::ReadAllText($file) -like '*not saved*') { throw 'the file was changed without a command' }
+Expect 'the text that was not saved' { $process.Refresh(); $process.MainWindowTitle -eq '*a.txt - TextForge' }
+Use-Menu 'File' 'Save'
+Expect 'saving the restored text' { (Read-File) -eq "hello not saved first line`r`n" }
 
 # A second start hands its file over to the window that is already open.
 Set-Content "$work\b.txt" 'second'
 $second = Start-Process $Exe -ArgumentList "`"$work\b.txt`"" -PassThru
 if (-not $second.WaitForExit(10000)) { throw 'the second start did not end' }
 Expect 'the second file' { $process.Refresh(); $process.MainWindowTitle -eq 'b.txt - TextForge' }
-Save-Picture 'windows-restored'
-$process.Kill()
+$process.Kill(); $process.WaitForExit()
 
-Start-Process $Exe -ArgumentList '--register' -Wait
-$command = (Get-Item 'HKCU:\Software\Classes\TextForge.Document\shell\open\command').GetValue('')
-if ($command -ne "`"$Exe`" `"%1`"") { throw "registered as $command" }
-Start-Process $Exe -ArgumentList '--unregister' -Wait
-if (Test-Path 'HKCU:\Software\Classes\TextForge.Document') { throw 'still registered' }
+# On a build server only, because this changes the entries of the current user.
+if ($env:CI) {
+    Start-Process $Exe -ArgumentList '--register' -Wait
+    $command = (Get-Item 'HKCU:\Software\Classes\TextForge.Document\shell\open\command').GetValue('')
+    if ($command -ne "`"$Exe`" `"%1`"") { throw "registered as $command" }
+    Start-Process $Exe -ArgumentList '--unregister' -Wait
+    if (Test-Path 'HKCU:\Software\Classes\TextForge.Document') { throw 'still registered' }
+}
 Remove-Item -Recurse -Force $work
 'everything works'
