@@ -72,9 +72,10 @@ impl App {
             Err(error) if !second_try => {
                 log::warn!("OpenGL: {error}");
                 let restarted = std::env::current_exe().and_then(|exe| {
-                    std::process::Command::new(exe).args(std::env::args_os().skip(1)).env(RENDERER, "wgpu").status()
+                    std::process::Command::new(exe).args(std::env::args_os().skip(1)).env(RENDERER, "wgpu").spawn()
                 });
-                if restarted.is_ok_and(|status| status.success()) { Ok(()) } else { Err(error) }
+                // From here on the new process reports problems itself.
+                if restarted.is_ok() { Ok(()) } else { Err(error) }
             }
             result => result,
         }

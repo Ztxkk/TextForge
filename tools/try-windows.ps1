@@ -10,15 +10,21 @@ New-Item -ItemType Directory $work | Out-Null
 $env:TEXTFORGE_HOME = "$work\home"
 
 function Expect($what, [scriptblock]$check) {
-    foreach ($i in 1..100) { if (& $check) { return }; Start-Sleep -Milliseconds 100 }
-    Get-Content "$work\home\state\textforge.log" -ErrorAction SilentlyContinue
+    foreach ($i in 1..300) { if (& $check) { return }; Start-Sleep -Milliseconds 100 }
+    Get-Process textforge -ErrorAction SilentlyContinue | Format-Table Id, MainWindowTitle, Path | Out-Host
+    Get-Content "$work\home\state\textforge.log" -ErrorAction SilentlyContinue | Out-Host
     throw "failed: $what"
 }
 function Open-Window($arguments) {
-    $start = @{ FilePath = $Exe; PassThru = $true }
+    $start = @{ FilePath = $Exe }
     if ($arguments) { $start.ArgumentList = $arguments }
-    $script:process = Start-Process @start
-    Expect 'a window' { $process.Refresh(); $process.MainWindowTitle -like '*TextForge' }
+    Start-Process @start
+    # Without OpenGL the program starts itself again with another renderer, so the process can change.
+    Expect 'a window' {
+        $script:process = Get-Process textforge -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -eq $Exe -and $_.MainWindowTitle -like '*TextForge' } | Select-Object -First 1
+        $process
+    }
     Start-Sleep 1
     (New-Object -ComObject WScript.Shell).AppActivate($process.Id) | Out-Null
     Start-Sleep -Milliseconds 500

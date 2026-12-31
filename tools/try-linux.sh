@@ -10,25 +10,25 @@ work=$(mktemp -d)
 export TEXTFORGE_HOME="$work/home" LANG=en_US.UTF-8 XDG_DATA_HOME="$work/share"
 trap 'kill $(jobs -p) 2>/dev/null || true; cat "$work/home/state/textforge.log" 2>/dev/null || true' EXIT
 
-window() {
-    for _ in $(seq 100); do
-        if id=$(xdotool search --name 'TextForge$' 2>/dev/null | tail -1) && [ -n "$id" ]; then
-            sleep 1
-            # There is no window manager that would do this.
-            xdotool windowfocus "$id"
-            sleep 0.5
-            return
-        fi
-        sleep 0.1
-    done
-    echo "no window" && exit 1
-}
 expect() {
     for _ in $(seq 50); do
         "$@" && return
         sleep 0.1
     done
     echo "failed: $*" && exit 1
+}
+window() {
+    for _ in $(seq 100); do
+        if id=$(xdotool search --name 'TextForge$' 2>/dev/null | tail -1) && [ -n "$id" ]; then
+            sleep 1
+            # There is no window manager that would do this.
+            expect xdotool windowfocus "$id"
+            sleep 0.5
+            return
+        fi
+        sleep 0.1
+    done
+    echo "no window" && exit 1
 }
 
 "$exe" --version | grep textforge

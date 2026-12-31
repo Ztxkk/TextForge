@@ -62,10 +62,8 @@ jobs:
           $folder = "$env:LOCALAPPDATA\Programs\TextForge"
           $command = (Get-Item 'HKCU:\Software\Classes\TextForge.Document\shell\open\command').GetValue('')
           if ($command -ne "`"$folder\textforge.exe`" `"%1`"") { throw "registered as $command" }
-          $program = Start-Process "$folder\textforge.exe" -PassThru
-          Start-Sleep 6; $program.Refresh()
-          if ($program.HasExited -or $program.MainWindowTitle -notlike '*TextForge') { throw 'no window' }
-          $program.Kill(); $program.WaitForExit()
+          powershell -ExecutionPolicy Bypass -File tools\try-windows.ps1 -Exe "$folder\textforge.exe" -Out pictures
+          if ($LASTEXITCODE) { throw 'the installed program does not work' }
           Start-Process "$folder\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
           Start-Sleep 3
           if (Test-Path "$folder\textforge.exe") { throw 'the program is still there' }
