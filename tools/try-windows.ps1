@@ -85,6 +85,9 @@ Send-Text 'new '
 Expect 'the typed text' { $process.Refresh(); $process.MainWindowTitle -eq '*a.txt - TextForge' }
 Use-Menu 'File' 'Save'
 Expect 'saving' { (Read-File) -eq "new first line`r`n" }
+# The first key after a menu has to reach the text.
+Use-Menu 'Edit' 'Copy'
+Start-Sleep 1
 Send-Text 'lost '
 Start-Sleep 2
 # Pictures show the whole screen, so they are only taken on a build server.

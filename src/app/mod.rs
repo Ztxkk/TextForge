@@ -223,6 +223,7 @@ pub struct App {
     pub pane_rects: [Rect; 2],
     /// The editor takes the keyboard focus back.
     pub refocus: bool,
+    last_focused: Option<egui::Id>,
     pub window: WindowState,
     pub outbox: Outbox,
     pub fullscreen: bool,
@@ -299,6 +300,7 @@ impl App {
             queue: Vec::new(),
             pane_rects: [Rect::ZERO; 2],
             refocus: true,
+            last_focused: None,
             window: WindowState::default(),
             fullscreen: false,
             font_families: None,
@@ -633,12 +635,17 @@ impl App {
         for command in std::mem::take(&mut self.queue) {
             self.run(&ctx, command, frame);
         }
-        if self.refocus && self.dialog.is_none() && self.page == Page::Editor {
+        // At once and not in the next frame: that one may only come with a key, which would then be lost.
+        let nothing_focused = ctx.memory(|m| m.focused()).is_none() && !self.find.focus;
+        if (self.refocus || nothing_focused) && self.dialog.is_none() && self.page == Page::Editor {
             self.refocus = false;
             ctx.memory_mut(|m| m.request_focus(Self::editor_id(self.focus)));
-        } else if ctx.memory(|m| m.focused()).is_none() && self.dialog.is_none() && !self.find.focus {
-            // Nothing else uses the keyboard.
-            self.refocus = true;
+        }
+        // The entry of a closed menu keeps the focus for one more frame. That frame has to come on its own.
+        let focused = ctx.memory(|m| m.focused());
+        if focused != self.last_focused {
+            self.last_focused = focused;
+            ctx.request_repaint();
         }
         self.notices.retain(|n| n.until > Instant::now());
         if let Some(next) = self.notices.iter().map(|n| n.until).min() {

@@ -51,6 +51,33 @@ fn typing_undo_and_keys() {
 }
 
 #[test]
+fn the_first_key_after_a_menu_reaches_the_text() {
+    for way in ["mouse", "screen reader", "keyboard"] {
+        let mut w = Window::new();
+        w.open("a.txt", "line");
+        for (i, (menu, item)) in [("File", "Save"), ("Edit", "Select all"), ("View", "Word wrap")].iter().enumerate() {
+            for label in [menu, item] {
+                let node = w.harness.get_all_by_label(label).next().unwrap();
+                match way {
+                    "mouse" => node.click(),
+                    "screen reader" => node.click_accesskit(),
+                    _ => {
+                        node.focus();
+                        w.harness.run_ok();
+                        w.harness.key_press(Key::Enter);
+                    }
+                }
+                // Only as many frames as the program asks for. More would hide the problem.
+                w.harness.run_ok();
+            }
+            w.harness.event(Event::Text(i.to_string()));
+            w.harness.run_ok();
+            assert!(w.text().contains(&i.to_string()), "{way}, after {menu} > {item}: {}", w.text());
+        }
+    }
+}
+
+#[test]
 fn copy_cut_and_paste() {
     let mut w = Window::new();
     w.type_text("one two");
