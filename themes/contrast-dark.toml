@@ -1,0 +1,63 @@
+name = "High Contrast Dark"
+author = "ZTXk"
+kind = "high-contrast"
+
+[style]
+corner_radius = 0
+tab_line = true
+separators = true
+opacity = 1.0
+contrast = 1.0
+
+[colors]
+# window
+window = "#000000"
+text = "#ffffff"
+text_muted = "#e4e4e4"
+accent = "#ffe100"
+accent_text = "#000000"
+border = "#ffffff"
+focus = "#ffe100"
+warning = "#ffc83d"
+error = "#ff9c9c"
+# tabs
+title_bar = "#000000"
+tab_active = "#000000"
+tab_active_text = "#ffffff"
+tab_inactive = "#000000"
+tab_inactive_text = "#e4e4e4"
+tab_hover = "#2b2b2b"
+# menus
+menu_bar = "#000000"
+toolbar = "#000000"
+menu = "#000000"
+dialog = "#000000"
+status_bar = "#000000"
+status_text = "#e4e4e4"
+# controls
+button = "#1c1c1c"
+button_hover = "#003d7a"
+button_active = "#00508f"
+button_text = "#ffffff"
+input = "#000000"
+scrollbar = "#bdbdbd"
+scrollbar_hover = "#ffffff"
+# editor
+editor = "#000000"
+editor_text = "#ffffff"
+selection = "#0047a3"
+cursor = "#ffe100"
+current_line = "#1a1a1a"
+line_number = "#d0d0d0"
+line_number_active = "#ffffff"
+guide = "#6a6a6a"
+whitespace = "#9a9a9a"
+search_match = "#5b4b00"
+search_current = "#7a3d00"
+spelling = "#ff6b6b"
+# markdown
+heading = "#ffffff"
+link = "#8cd2ff"
+code = "#ffffff"
+code_background = "#141414"
+quote = "#e4e4e4"

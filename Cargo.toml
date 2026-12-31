@@ -1,0 +1,117 @@
+[package]
+name = "textforge"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.96"
+description = "A fast, customizable text editor for Windows and Linux. As simple as Notepad, with more control."
+license = "MIT"
+authors = ["ZTXk"]
+repository = "https://github.com/Ztxkk/TextForge"
+readme = "README.md"
+keywords = ["editor", "text", "notepad", "markdown", "gui"]
+categories = ["text-editors", "gui"]
+exclude = [".github", "docs/images"]
+
+[dependencies]
+chardetng = "1.0.0"
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "unstable-locales"] }
+clap = { version = "4.6.10", features = ["derive"] }
+eframe = { version = "0.38.1", default-features = false, features = [
+    "accesskit",
+    "clipboard",
+    "default_fonts",
+    "glow",
+    "links",
+    "system_fonts",
+    "wayland",
+    "wgpu",
+    "x11",
+] }
+egui = "0.38.1"
+encoding_rs = "0.8.44"
+fontdb = "0.24.0"
+log = { version = "0.4.35", features = ["std"] }
+notify = "9.0.1"
+pulldown-cmark = { version = "0.13.6", default-features = false }
+regex = "1.13.2"
+regex-syntax = "0.8"
+rfd = "0.18.0"
+ropey = { version = "1.6.1", default-features = false, features = ["simd"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.158"
+spellbook = "0.4.2"
+sys-locale = "0.3.2"
+thiserror = "2.0.28"
+toml = "1.2.3"
+unicode-segmentation = "1.13"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Gdi",
+    "Win32_Storage_FileSystem",
+    "Win32_Storage_Xps",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_Memory",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-registry = "0.6"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1.34"
+
+[dev-dependencies]
+egui_kittest = { version = "0.38.1", features = ["eframe", "snapshot", "wgpu"] }
+tempfile = "3.27.0"
+
+# Drawing and searching would be slow in tests otherwise.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[lints.clippy]
+too_many_arguments = "allow"
+
+[package.metadata.deb]
+maintainer = "ZTXk <186107579+Ztxkk@users.noreply.github.com>"
+copyright = "2026, ZTXk"
+license-file = ["LICENSE", "0"]
+section = "editors"
+priority = "optional"
+depends = "$auto, libgl1, libegl1, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0"
+recommends = "xdg-desktop-portal, xdg-utils"
+suggests = "cups-client"
+extended-description = """\
+A general-purpose text editor with tabs, themes, formatted Markdown, search \
+with regular expressions, several cursors, macros and split views."""
+assets = [
+    ["target/release/textforge", "usr/bin/", "755"],
+    ["packaging/linux/io.github.ztxkk.TextForge.desktop", "usr/share/applications/", "644"],
+    ["packaging/linux/io.github.ztxkk.TextForge.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["assets/textforge.svg", "usr/share/icons/hicolor/scalable/apps/io.github.ztxkk.TextForge.svg", "644"],
+    ["assets/textforge.png", "usr/share/icons/hicolor/256x256/apps/io.github.ztxkk.TextForge.png", "644"],
+    ["THIRD-PARTY-LICENSES.txt", "usr/share/doc/textforge/", "644"],
+]
+
+[package.metadata.generate-rpm]
+assets = [
+    { source = "target/release/textforge", dest = "/usr/bin/textforge", mode = "755" },
+    { source = "packaging/linux/io.github.ztxkk.TextForge.desktop", dest = "/usr/share/applications/io.github.ztxkk.TextForge.desktop", mode = "644" },
+    { source = "packaging/linux/io.github.ztxkk.TextForge.metainfo.xml", dest = "/usr/share/metainfo/io.github.ztxkk.TextForge.metainfo.xml", mode = "644" },
+    { source = "assets/textforge.svg", dest = "/usr/share/icons/hicolor/scalable/apps/io.github.ztxkk.TextForge.svg", mode = "644" },
+    { source = "assets/textforge.png", dest = "/usr/share/icons/hicolor/256x256/apps/io.github.ztxkk.TextForge.png", mode = "644" },
+    { source = "LICENSE", dest = "/usr/share/licenses/textforge/LICENSE", mode = "644", doc = true },
+    { source = "THIRD-PARTY-LICENSES.txt", dest = "/usr/share/licenses/textforge/THIRD-PARTY-LICENSES.txt", mode = "644", doc = true },
+]
+
+[package.metadata.generate-rpm.recommends]
+xdg-desktop-portal = "*"
+xdg-utils = "*"

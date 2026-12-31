@@ -1,0 +1,63 @@
+name = "Slate"
+author = "ZTXk"
+kind = "neutral"
+
+[style]
+corner_radius = 6
+tab_line = false
+separators = false
+opacity = 1.0
+contrast = 1.0
+
+[colors]
+# window
+window = "#33383f"
+text = "#eceef0"
+text_muted = "#b8bec6"
+accent = "#a9c7e8"
+accent_text = "#142130"
+border = "#4b525b"
+focus = "#a9c7e8"
+warning = "#f2c273"
+error = "#ffaaa2"
+# tabs
+title_bar = "#33383f"
+tab_active = "#434a53"
+tab_active_text = "#eceef0"
+tab_inactive = "#33383f"
+tab_inactive_text = "#b8bec6"
+tab_hover = "#3b4149"
+# menus
+menu_bar = "#434a53"
+toolbar = "#434a53"
+menu = "#474e57"
+dialog = "#414850"
+status_bar = "#3a4047"
+status_text = "#b8bec6"
+# controls
+button = "#535b65"
+button_hover = "#5d6671"
+button_active = "#69737f"
+button_text = "#eceef0"
+input = "#363b42"
+scrollbar = "#68717c"
+scrollbar_hover = "#929ca8"
+# editor
+editor = "#3c424a"
+editor_text = "#f0f2f3"
+selection = "#54708f"
+cursor = "#ffffff"
+current_line = "#444b54"
+line_number = "#a3abb5"
+line_number_active = "#eceef0"
+guide = "#525a64"
+whitespace = "#6f7985"
+search_match = "#76652f"
+search_current = "#8f642e"
+spelling = "#ff9d94"
+# markdown
+heading = "#f0f2f3"
+link = "#b1d2f5"
+code = "#f0f2f3"
+code_background = "#343940"
+quote = "#bcc3cb"

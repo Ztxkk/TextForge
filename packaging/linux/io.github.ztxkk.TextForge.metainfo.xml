@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.ztxkk.TextForge</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>TextForge</name>
+  <summary>Fast, customizable text editor</summary>
+  <developer id="io.github.ztxkk">
+    <name>ZTXk</name>
+  </developer>
+  <description>
+    <p>
+      TextForge is a general-purpose text editor. It opens as simply as Notepad and adds what is missing there: themes
+      with a live editor, search with regular expressions in tabs and folders, several cursors, macros and split views.
+    </p>
+    <ul>
+      <li>Tabs that come back after a restart, including text that was never saved</li>
+      <li>Formatted Markdown with headings, lists, links and tables</li>
+      <li>Encodings and line endings are detected, shown and converted on request</li>
+      <li>Spelling check with the dictionaries of the system</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.ztxkk.TextForge.desktop</launchable>
+  <url type="homepage">https://github.com/Ztxkk/TextForge</url>
+  <url type="bugtracker">https://github.com/Ztxkk/TextForge/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/Ztxkk/TextForge/main/docs/images/markdown-dark.png</image>
+      <caption>Formatted Markdown in the dark theme</caption>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Utility</category>
+    <category>TextEditor</category>
+  </categories>
+  <provides>
+    <binary>textforge</binary>
+  </provides>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="1.0.0" date="2026-12-31" />
+  </releases>
+</component>

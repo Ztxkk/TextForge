@@ -1,0 +1,153 @@
+name: Release
+
+# Builds and tests the packages. For a published release they are attached to it.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, cpu: x64, arch: x64compatible }
+          - { os: windows-11-arm, cpu: arm64, arch: arm64 }
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CPU: ${{ matrix.cpu }}
+      ARCH: ${{ matrix.arch }}
+      # The program then runs without the Visual C++ runtime.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install stable --profile minimal; rustup default stable
+      - name: The tag matches the version
+        run: |
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw "version $version" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+          "NAME=textforge-$version-windows-$env:CPU" >> $env:GITHUB_ENV
+      - run: cargo test --locked --lib
+      - run: cargo build --release --locked
+      - name: Portable version
+        run: |
+          New-Item -ItemType Directory "dist/$env:NAME/TextForgeData" | Out-Null
+          Copy-Item target/release/textforge.exe, LICENSE, THIRD-PARTY-LICENSES.txt, README.md "dist/$env:NAME"
+          'Settings and sessions stay in this folder. Without it TextForge uses %APPDATA%\TextForge.' |
+            Set-Content "dist/$env:NAME/TextForgeData/README.txt"
+          Compress-Archive "dist/$env:NAME" "dist/$env:NAME-portable.zip"
+          Remove-Item -Recurse "dist/$env:NAME"
+      - name: Installer
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --yes --no-progress }
+          & $iscc /Qp "/DVersion=$env:VERSION" "/DArch=$env:ARCH" '/DSource=..\..\target\release' "/DOutput=$env:NAME-setup" packaging\windows\textforge.iss
+          if ($LASTEXITCODE) { throw 'ISCC' }
+      - name: Install, start and remove it
+        run: |
+          Start-Process "dist\$env:NAME-setup.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          $folder = "$env:LOCALAPPDATA\Programs\TextForge"
+          $command = (Get-Item 'HKCU:\Software\Classes\TextForge.Document\shell\open\command').GetValue('')
+          if ($command -ne "`"$folder\textforge.exe`" `"%1`"") { throw "registered as $command" }
+          $program = Start-Process "$folder\textforge.exe" -PassThru
+          Start-Sleep 6; $program.Refresh()
+          if ($program.HasExited -or $program.MainWindowTitle -notlike '*TextForge') { throw 'no window' }
+          $program.Kill(); $program.WaitForExit()
+          Start-Process "$folder\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 3
+          if (Test-Path "$folder\textforge.exe") { throw 'the program is still there' }
+          if (Test-Path 'HKCU:\Software\Classes\TextForge.Document') { throw 'still registered' }
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ env.NAME }}
+          path: dist/*
+      - name: Attach
+        if: github.event_name == 'release'
+        run: gh release upload $env:GITHUB_REF_NAME (Get-ChildItem dist -File).FullName --repo $env:GITHUB_REPOSITORY
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # An old distribution, so that the program also runs on others.
+          - { os: ubuntu-22.04, cpu: x86_64 }
+          - { os: ubuntu-22.04-arm, cpu: aarch64 }
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      CPU: ${{ matrix.cpu }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: The tag matches the version
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "v$version" = "$GITHUB_REF_NAME"; fi
+          echo "NAME=textforge-$version-linux-$CPU" >>"$GITHUB_ENV"
+      - run: cargo test --locked --lib
+      - run: cargo build --release --locked
+      - name: Packages
+        run: |
+          cargo install --locked cargo-deb cargo-generate-rpm
+          mkdir -p "dist/$NAME"
+          cp target/release/textforge LICENSE THIRD-PARTY-LICENSES.txt README.md assets/textforge.svg assets/textforge.png \
+            packaging/linux/* "dist/$NAME"
+          tar czf "dist/$NAME.tar.gz" -C dist "$NAME" && rm -r "dist/$NAME"
+          cargo deb --no-build --no-strip --output "dist/$NAME.deb"
+          cargo generate-rpm --output "dist/$NAME.rpm"
+          rpm -qpl "dist/$NAME.rpm" && rpm -qpR "dist/$NAME.rpm"
+      - name: Install, use and remove them
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y "./dist/$NAME.deb"
+          sudo apt-get install -y --no-install-recommends libgl1-mesa-dri xvfb xdotool xclip imagemagick desktop-file-utils
+          xvfb-run -a -s "-screen 0 1280x800x24" tools/try-linux.sh /usr/bin/textforge pictures
+          grep -q io.github.ztxkk.TextForge.desktop /usr/share/applications/mimeinfo.cache
+          sudo apt-get remove -y textforge && test ! -e /usr/bin/textforge
+          tar xzf "dist/$NAME.tar.gz" && "$NAME/install.sh"
+          desktop-file-validate ~/.local/share/applications/io.github.ztxkk.TextForge.desktop
+          ~/.local/bin/textforge --version
+          "$NAME/install.sh" --uninstall && test ! -e ~/.local/bin/textforge
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ env.NAME }}
+          path: dist/*
+      - name: Attach
+        if: github.event_name == 'release'
+        run: gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  checksums:
+    needs: [windows, linux]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir files
+          cd files && sha256sum * >SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS --repo "$GITHUB_REPOSITORY"

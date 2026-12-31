@@ -1,0 +1,65 @@
+# Uses the built program like a person would: types, saves, crashes, restores, registers.
+#   tools\try-windows.ps1 -Exe target\release\textforge.exe -Out pictures
+param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$Out)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+$Exe = (Resolve-Path $Exe).Path
+New-Item -ItemType Directory -Force $Out | Out-Null
+$work = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid())
+New-Item -ItemType Directory $work | Out-Null
+$env:TEXTFORGE_HOME = "$work\home"
+
+function Expect($what, [scriptblock]$check) {
+    foreach ($i in 1..100) { if (& $check) { return }; Start-Sleep -Milliseconds 100 }
+    Get-Content "$work\home\state\textforge.log" -ErrorAction SilentlyContinue
+    throw "failed: $what"
+}
+function Open-Window($arguments) {
+    $start = @{ FilePath = $Exe; PassThru = $true }
+    if ($arguments) { $start.ArgumentList = $arguments }
+    $script:process = Start-Process @start
+    Expect 'a window' { $process.Refresh(); $process.MainWindowTitle -like '*TextForge' }
+    Start-Sleep 1
+    (New-Object -ComObject WScript.Shell).AppActivate($process.Id) | Out-Null
+    Start-Sleep -Milliseconds 500
+}
+function Send($keys) { [Windows.Forms.SendKeys]::SendWait($keys); Start-Sleep -Milliseconds 300 }
+function Save-Picture($name) {
+    $size = [Windows.Forms.SystemInformation]::VirtualScreen.Size
+    $picture = New-Object Drawing.Bitmap $size.Width, $size.Height
+    [Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $size)
+    $picture.Save("$Out\$name.png")
+}
+
+$file = "$work\a.txt"
+[IO.File]::WriteAllText($file, "first line`r`n")
+Open-Window "`"$file`""
+Send 'Hello '
+Send '^s'
+Expect 'saving' { [IO.File]::ReadAllText($file) -eq "Hello first line`r`n" }
+Send '^{END}not saved'
+Start-Sleep 2
+Save-Picture 'windows'
+
+# The process ends without a warning. Nothing may be lost.
+$process.Kill(); $process.WaitForExit()
+Open-Window
+Send '^a^c'
+Expect 'the text that was not saved' { (Get-Clipboard -Raw) -like '*not saved' }
+if ([IO.File]::ReadAllText($file) -like '*not saved*') { throw 'the file was changed without a command' }
+
+# A second start hands its file over to the window that is already open.
+Set-Content "$work\b.txt" 'second'
+$second = Start-Process $Exe -ArgumentList "`"$work\b.txt`"" -PassThru
+if (-not $second.WaitForExit(10000)) { throw 'the second start did not end' }
+Expect 'the second file' { $process.Refresh(); $process.MainWindowTitle -eq 'b.txt - TextForge' }
+Save-Picture 'windows-restored'
+$process.Kill()
+
+Start-Process $Exe -ArgumentList '--register' -Wait
+$command = (Get-Item 'HKCU:\Software\Classes\TextForge.Document\shell\open\command').GetValue('')
+if ($command -ne "`"$Exe`" `"%1`"") { throw "registered as $command" }
+Start-Process $Exe -ArgumentList '--unregister' -Wait
+if (Test-Path 'HKCU:\Software\Classes\TextForge.Document') { throw 'still registered' }
+Remove-Item -Recurse -Force $work
+'everything works'

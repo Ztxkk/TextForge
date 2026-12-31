@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>TextForge</title>
+  <path fill="#e24e1b" d="M0 128h256v70a58 58 0 0 1-58 58H58a58 58 0 0 1-58-58z"/>
+  <path fill="#f88734" d="M58 0h140a58 58 0 0 1 58 58v70H0V58A58 58 0 0 1 58 0z"/>
+  <path fill="#fff" d="M58 61h140v33h-54v82h27v24H85v-24h27V94H58z"/>
+</svg>

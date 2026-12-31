@@ -1,0 +1,63 @@
+name = "Ember"
+author = "ZTXk"
+kind = "dark"
+
+[style]
+corner_radius = 4
+tab_line = true
+separators = false
+opacity = 1.0
+contrast = 1.0
+
+[colors]
+# window
+window = "#1c1613"
+text = "#f0e5dc"
+text_muted = "#b5a294"
+accent = "#ff9d5c"
+accent_text = "#2a1305"
+border = "#42342b"
+focus = "#ff9d5c"
+warning = "#f2c063"
+error = "#ff9180"
+# tabs
+title_bar = "#1c1613"
+tab_active = "#2b211c"
+tab_active_text = "#f0e5dc"
+tab_inactive = "#1c1613"
+tab_inactive_text = "#b5a294"
+tab_hover = "#241c18"
+# menus
+menu_bar = "#2b211c"
+toolbar = "#2b211c"
+menu = "#2e241f"
+dialog = "#2a201b"
+status_bar = "#231b17"
+status_text = "#b5a294"
+# controls
+button = "#3d3029"
+button_hover = "#4b3b32"
+button_active = "#5b483d"
+button_text = "#f0e5dc"
+input = "#1f1815"
+scrollbar = "#574539"
+scrollbar_hover = "#846a58"
+# editor
+editor = "#241c18"
+editor_text = "#f3e9e0"
+selection = "#6d3d1f"
+cursor = "#ffb27e"
+current_line = "#2d231e"
+line_number = "#947d6c"
+line_number_active = "#f0e5dc"
+guide = "#3c2f28"
+whitespace = "#64503f"
+search_match = "#64521a"
+search_current = "#8c5317"
+spelling = "#ff7a66"
+# markdown
+heading = "#f3e9e0"
+link = "#ffae78"
+code = "#f3e9e0"
+code_background = "#1b1512"
+quote = "#bba898"

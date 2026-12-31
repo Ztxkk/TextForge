@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: test-${{ matrix.os }}-${{ hashFiles('Cargo.lock') }}
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - name: Software for a window without a screen
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libgl1-mesa-dri libegl1 libx11-xcb1 \
+            libxkbcommon-x11-0 libxcursor1 libxi6 xvfb xdotool xclip imagemagick desktop-file-utils appstream \
+            fonts-dejavu-core hunspell-en-us
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+        env:
+          TEXTFORGE_SCREENS: ${{ runner.temp }}
+      - name: Linux desktop files
+        if: runner.os == 'Linux'
+        run: |
+          desktop-file-validate packaging/linux/io.github.ztxkk.TextForge.desktop
+          appstreamcli validate --no-net packaging/linux/io.github.ztxkk.TextForge.metainfo.xml
+          sh -n packaging/linux/install.sh
+      - run: cargo build --release --locked
+      - name: Use the real program on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1280x800x24" tools/try-linux.sh target/release/textforge "$RUNNER_TEMP/real"
+      - name: Use the real program on Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: tools/try-windows.ps1 -Exe target\release\textforge.exe -Out "$env:RUNNER_TEMP\real"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: screens-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/*.png
+            ${{ runner.temp }}/real

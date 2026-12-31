@@ -1,0 +1,63 @@
+name = "Midnight"
+author = "ZTXk"
+kind = "dark"
+
+[style]
+corner_radius = 8
+tab_line = true
+separators = false
+opacity = 1.0
+contrast = 1.0
+
+[colors]
+# window
+window = "#0d1220"
+text = "#dfe5f5"
+text_muted = "#94a0bd"
+accent = "#8ea8ff"
+accent_text = "#0a1024"
+border = "#27304a"
+focus = "#8ea8ff"
+warning = "#f1bd6c"
+error = "#ff929b"
+# tabs
+title_bar = "#0d1220"
+tab_active = "#182036"
+tab_active_text = "#dfe5f5"
+tab_inactive = "#0d1220"
+tab_inactive_text = "#94a0bd"
+tab_hover = "#141b2e"
+# menus
+menu_bar = "#182036"
+toolbar = "#182036"
+menu = "#1a2239"
+dialog = "#171f34"
+status_bar = "#111829"
+status_text = "#94a0bd"
+# controls
+button = "#263151"
+button_hover = "#304064"
+button_active = "#3c4e78"
+button_text = "#dfe5f5"
+input = "#0f1527"
+scrollbar = "#36436a"
+scrollbar_hover = "#5a6b9c"
+# editor
+editor = "#131a2c"
+editor_text = "#e3e9f8"
+selection = "#2f4584"
+cursor = "#a9bcff"
+current_line = "#19213a"
+line_number = "#7482a6"
+line_number_active = "#dfe5f5"
+guide = "#26304c"
+whitespace = "#435077"
+search_match = "#5c5220"
+search_current = "#86591c"
+spelling = "#ff7d8a"
+# markdown
+heading = "#e3e9f8"
+link = "#9bb4ff"
+code = "#e3e9f8"
+code_background = "#0e1424"
+quote = "#9aa6c4"

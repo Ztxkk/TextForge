@@ -1,0 +1,63 @@
+name = "Default Light"
+author = "ZTXk"
+kind = "light"
+
+[style]
+corner_radius = 6
+tab_line = false
+separators = false
+opacity = 1.0
+contrast = 1.0
+
+[colors]
+# window
+window = "#eef1f5"
+text = "#1b1c1e"
+text_muted = "#565c64"
+accent = "#0b62c4"
+accent_text = "#ffffff"
+border = "#d5dae1"
+focus = "#0b62c4"
+warning = "#8a5200"
+error = "#b3261e"
+# tabs
+title_bar = "#eef1f5"
+tab_active = "#fafbfc"
+tab_active_text = "#1b1c1e"
+tab_inactive = "#eef1f5"
+tab_inactive_text = "#565c64"
+tab_hover = "#e1e6ed"
+# menus
+menu_bar = "#fafbfc"
+toolbar = "#fafbfc"
+menu = "#fdfdfe"
+dialog = "#fafbfc"
+status_bar = "#f4f6f9"
+status_text = "#565c64"
+# controls
+button = "#e6eaf0"
+button_hover = "#dae0e8"
+button_active = "#ccd4df"
+button_text = "#1b1c1e"
+input = "#ffffff"
+scrollbar = "#b9c0ca"
+scrollbar_hover = "#8b939e"
+# editor
+editor = "#ffffff"
+editor_text = "#1b1c1e"
+selection = "#b5d7fb"
+cursor = "#1b1c1e"
+current_line = "#f3f6fa"
+line_number = "#7c838d"
+line_number_active = "#1b1c1e"
+guide = "#e1e5ea"
+whitespace = "#b4bac3"
+search_match = "#ffe08a"
+search_current = "#ffb74d"
+spelling = "#d3302f"
+# markdown
+heading = "#1b1c1e"
+link = "#0b5cad"
+code = "#1b1c1e"
+code_background = "#f1f3f6"
+quote = "#565c64"

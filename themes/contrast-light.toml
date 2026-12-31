@@ -1,0 +1,63 @@
+name = "High Contrast Light"
+author = "ZTXk"
+kind = "high-contrast"
+
+[style]
+corner_radius = 0
+tab_line = true
+separators = true
+opacity = 1.0
+contrast = 1.0
+
+[colors]
+# window
+window = "#ffffff"
+text = "#000000"
+text_muted = "#2b2b2b"
+accent = "#00348f"
+accent_text = "#ffffff"
+border = "#000000"
+focus = "#00348f"
+warning = "#5c3600"
+error = "#8c0000"
+# tabs
+title_bar = "#ffffff"
+tab_active = "#ffffff"
+tab_active_text = "#000000"
+tab_inactive = "#ffffff"
+tab_inactive_text = "#2b2b2b"
+tab_hover = "#e2e2e2"
+# menus
+menu_bar = "#ffffff"
+toolbar = "#ffffff"
+menu = "#ffffff"
+dialog = "#ffffff"
+status_bar = "#ffffff"
+status_text = "#2b2b2b"
+# controls
+button = "#efefef"
+button_hover = "#cfe2ff"
+button_active = "#b5d2ff"
+button_text = "#000000"
+input = "#ffffff"
+scrollbar = "#5c5c5c"
+scrollbar_hover = "#000000"
+# editor
+editor = "#ffffff"
+editor_text = "#000000"
+selection = "#a8cbff"
+cursor = "#000000"
+current_line = "#eeeeee"
+line_number = "#404040"
+line_number_active = "#000000"
+guide = "#9b9b9b"
+whitespace = "#6f6f6f"
+search_match = "#ffe45c"
+search_current = "#ffb347"
+spelling = "#c40000"
+# markdown
+heading = "#000000"
+link = "#00348f"
+code = "#000000"
+code_background = "#f0f0f0"
+quote = "#2b2b2b"

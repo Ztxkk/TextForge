@@ -1,0 +1,63 @@
+name = "Frost"
+author = "ZTXk"
+kind = "light"
+
+[style]
+corner_radius = 8
+tab_line = false
+separators = false
+opacity = 1.0
+contrast = 1.0
+
+[colors]
+# window
+window = "#dfe8ef"
+text = "#1d2b36"
+text_muted = "#495b69"
+accent = "#0f6a80"
+accent_text = "#ffffff"
+border = "#c2d0db"
+focus = "#0f6a80"
+warning = "#7c4d00"
+error = "#a8283b"
+# tabs
+title_bar = "#dfe8ef"
+tab_active = "#f3f8fb"
+tab_active_text = "#1d2b36"
+tab_inactive = "#dfe8ef"
+tab_inactive_text = "#495b69"
+tab_hover = "#d2dee7"
+# menus
+menu_bar = "#f3f8fb"
+toolbar = "#f3f8fb"
+menu = "#f8fbfd"
+dialog = "#f4f8fb"
+status_bar = "#e9f0f5"
+status_text = "#495b69"
+# controls
+button = "#d6e1ea"
+button_hover = "#c8d6e1"
+button_active = "#b7c8d5"
+button_text = "#1d2b36"
+input = "#ffffff"
+scrollbar = "#a9bac7"
+scrollbar_hover = "#7b90a0"
+# editor
+editor = "#f8fbfd"
+editor_text = "#1d2b36"
+selection = "#b4dbe6"
+cursor = "#0f6a80"
+current_line = "#edf4f8"
+line_number = "#718492"
+line_number_active = "#1d2b36"
+guide = "#d9e4ec"
+whitespace = "#a5b7c4"
+search_match = "#f5df8f"
+search_current = "#f2bb68"
+spelling = "#c22f45"
+# markdown
+heading = "#1d2b36"
+link = "#0c6175"
+code = "#1d2b36"
+code_background = "#e9f1f6"
+quote = "#4d606e"

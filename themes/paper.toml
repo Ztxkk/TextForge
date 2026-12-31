@@ -1,0 +1,63 @@
+name = "Paper"
+author = "ZTXk"
+kind = "light"
+
+[style]
+corner_radius = 4
+tab_line = false
+separators = false
+opacity = 1.0
+contrast = 1.0
+
+[colors]
+# window
+window = "#ebe3d3"
+text = "#3a3226"
+text_muted = "#665b49"
+accent = "#8a4b1f"
+accent_text = "#fffaf0"
+border = "#d3c7af"
+focus = "#8a4b1f"
+warning = "#7d4c00"
+error = "#a12a1c"
+# tabs
+title_bar = "#ebe3d3"
+tab_active = "#f7f1e4"
+tab_active_text = "#3a3226"
+tab_inactive = "#ebe3d3"
+tab_inactive_text = "#665b49"
+tab_hover = "#e2d8c4"
+# menus
+menu_bar = "#f7f1e4"
+toolbar = "#f7f1e4"
+menu = "#faf5ea"
+dialog = "#f8f2e6"
+status_bar = "#f1e9da"
+status_text = "#665b49"
+# controls
+button = "#e4dac6"
+button_hover = "#d9cdb5"
+button_active = "#cbbda2"
+button_text = "#3a3226"
+input = "#fdf9f0"
+scrollbar = "#c0b298"
+scrollbar_hover = "#958669"
+# editor
+editor = "#fbf6eb"
+editor_text = "#3a3226"
+selection = "#e6cfa0"
+cursor = "#5a3414"
+current_line = "#f4ecdb"
+line_number = "#8d7f68"
+line_number_active = "#3a3226"
+guide = "#e5dac4"
+whitespace = "#c2b498"
+search_match = "#f3d679"
+search_current = "#efb35c"
+spelling = "#b8321f"
+# markdown
+heading = "#3a3226"
+link = "#7d4318"
+code = "#3a3226"
+code_background = "#f1e8d6"
+quote = "#6d614d"

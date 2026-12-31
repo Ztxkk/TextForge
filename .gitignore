@@ -1,0 +1,5 @@
+/target
+/dist
+*.diff.png
+*.new.png
+*.old.png

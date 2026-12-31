@@ -1,0 +1,63 @@
+name = "Stone"
+author = "ZTXk"
+kind = "neutral"
+
+[style]
+corner_radius = 4
+tab_line = false
+separators = true
+opacity = 1.0
+contrast = 1.0
+
+[colors]
+# window
+window = "#d4d4d1"
+text = "#232322"
+text_muted = "#4c4c49"
+accent = "#3d4f5e"
+accent_text = "#ffffff"
+border = "#b7b7b2"
+focus = "#3d4f5e"
+warning = "#6d4300"
+error = "#98221b"
+# tabs
+title_bar = "#d4d4d1"
+tab_active = "#e6e6e3"
+tab_active_text = "#232322"
+tab_inactive = "#d4d4d1"
+tab_inactive_text = "#4c4c49"
+tab_hover = "#cacac6"
+# menus
+menu_bar = "#e6e6e3"
+toolbar = "#e6e6e3"
+menu = "#ebebe8"
+dialog = "#e7e7e4"
+status_bar = "#dcdcd9"
+status_text = "#4c4c49"
+# controls
+button = "#cdcdc9"
+button_hover = "#c0c0bb"
+button_active = "#b0b0aa"
+button_text = "#232322"
+input = "#f1f1ee"
+scrollbar = "#a3a39d"
+scrollbar_hover = "#787872"
+# editor
+editor = "#ebebe8"
+editor_text = "#232322"
+selection = "#b9c8d4"
+cursor = "#232322"
+current_line = "#e1e1dd"
+line_number = "#75756f"
+line_number_active = "#232322"
+guide = "#d2d2cd"
+whitespace = "#a6a6a0"
+search_match = "#eed67f"
+search_current = "#e8b05e"
+spelling = "#b52a22"
+# markdown
+heading = "#232322"
+link = "#2f4c66"
+code = "#232322"
+code_background = "#dfdfdb"
+quote = "#50504c"

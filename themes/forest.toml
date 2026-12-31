@@ -1,0 +1,63 @@
+name = "Forest"
+author = "ZTXk"
+kind = "dark"
+
+[style]
+corner_radius = 6
+tab_line = false
+separators = false
+opacity = 1.0
+contrast = 1.0
+
+[colors]
+# window
+window = "#121a15"
+text = "#e0eae1"
+text_muted = "#99ab9d"
+accent = "#7fcf95"
+accent_text = "#08190e"
+border = "#2b3b30"
+focus = "#7fcf95"
+warning = "#e8bf6a"
+error = "#ff968c"
+# tabs
+title_bar = "#121a15"
+tab_active = "#1d2a22"
+tab_active_text = "#e0eae1"
+tab_inactive = "#121a15"
+tab_inactive_text = "#99ab9d"
+tab_hover = "#17221b"
+# menus
+menu_bar = "#1d2a22"
+toolbar = "#1d2a22"
+menu = "#1f2d24"
+dialog = "#1c2920"
+status_bar = "#17221b"
+status_text = "#99ab9d"
+# controls
+button = "#2a3c30"
+button_hover = "#354b3d"
+button_active = "#425c4b"
+button_text = "#e0eae1"
+input = "#141d17"
+scrollbar = "#3b5243"
+scrollbar_hover = "#5f7f69"
+# editor
+editor = "#18231c"
+editor_text = "#e5eee6"
+selection = "#2b5c3d"
+cursor = "#a2e5b4"
+current_line = "#1f2c24"
+line_number = "#768c7c"
+line_number_active = "#e0eae1"
+guide = "#2a3a30"
+whitespace = "#4a6152"
+search_match = "#5a531c"
+search_current = "#825a1b"
+spelling = "#ff8276"
+# markdown
+heading = "#e5eee6"
+link = "#8fdba5"
+code = "#e5eee6"
+code_background = "#121b15"
+quote = "#9fb1a3"
