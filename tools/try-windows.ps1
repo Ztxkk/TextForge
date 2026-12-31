@@ -3,6 +3,10 @@
 param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$Out)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+Add-Type -Namespace Native -Name Window -MemberDefinition @'
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int command);
+'@
 $Exe = (Resolve-Path $Exe).Path
 New-Item -ItemType Directory -Force $Out | Out-Null
 $work = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid())
@@ -25,8 +29,17 @@ function Open-Window($arguments) {
             Where-Object { $_.Path -eq $Exe -and $_.MainWindowTitle -like '*TextForge' } | Select-Object -First 1
         $process
     }
-    Start-Sleep 1
-    (New-Object -ComObject WScript.Shell).AppActivate($process.Id) | Out-Null
+    Start-Sleep 2
+    # Windows does not let every program come to the front. A window that is restored may do so.
+    $window = $process.MainWindowHandle
+    Expect 'the focus' {
+        if ([Native.Window]::GetForegroundWindow() -eq $window) { return $true }
+        [Native.Window]::ShowWindow($window, 6) | Out-Null
+        [Native.Window]::ShowWindow($window, 9) | Out-Null
+        (New-Object -ComObject WScript.Shell).AppActivate($process.Id) | Out-Null
+        Start-Sleep -Milliseconds 300
+        [Native.Window]::GetForegroundWindow() -eq $window
+    }
     Start-Sleep -Milliseconds 500
 }
 function Send($keys) { [Windows.Forms.SendKeys]::SendWait($keys); Start-Sleep -Milliseconds 300 }
@@ -50,8 +63,7 @@ Save-Picture 'windows'
 # The process ends without a warning. Nothing may be lost.
 $process.Kill(); $process.WaitForExit()
 Open-Window
-Send '^a^c'
-Expect 'the text that was not saved' { (Get-Clipboard -Raw) -like '*not saved' }
+Expect 'the text that was not saved' { Send '^a'; Send '^c'; (Get-Clipboard -Raw) -like '*not saved' }
 if ([IO.File]::ReadAllText($file) -like '*not saved*') { throw 'the file was changed without a command' }
 
 # A second start hands its file over to the window that is already open.

@@ -71,6 +71,7 @@ impl App {
             // Virtual machines and remote desktops often lack OpenGL. The other renderer works there.
             Err(error) if !second_try => {
                 log::warn!("OpenGL: {error}");
+                platform::allow_foreground();
                 let restarted = std::env::current_exe().and_then(|exe| {
                     std::process::Command::new(exe).args(std::env::args_os().skip(1)).env(RENDERER, "wgpu").spawn()
                 });
