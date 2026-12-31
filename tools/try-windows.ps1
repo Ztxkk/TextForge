@@ -21,6 +21,7 @@ function Expect($what, [scriptblock]$check) {
     $end = (Get-Date).AddSeconds(30)
     while ((Get-Date) -lt $end) { if (& $check) { return }; Start-Sleep -Milliseconds 100 }
     Get-Process textforge -ErrorAction SilentlyContinue | Format-Table Id, MainWindowTitle, Path | Out-Host
+    "the file: $(Read-File)" | Out-Host
     Get-Content "$work\home\state\textforge.log" -ErrorAction SilentlyContinue | Out-Host
     if ($env:CI) { Save-Picture 'failed' }
     Get-Process textforge -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Exe } | Stop-Process -Force
@@ -48,9 +49,11 @@ function Send-Text($text) {
         $key = [Native.Window]::VkKeyScan($c) -band 0xff
         $scan = [int64][Native.Window]::MapVirtualKey($key, 0) -shl 16
         [Native.Window]::PostMessage($window, 0x100, $key, $scan -bor 1) | Out-Null
-        Start-Sleep -Milliseconds 40
+        # Windows makes the character out of the key only when the window reads it. A message that is already
+        # waiting behind it would be read first, and the character would be lost. A real keyboard cannot do that.
+        Start-Sleep -Milliseconds 300
         [Native.Window]::PostMessage($window, 0x101, $key, $scan -bor 0xC0000001L) | Out-Null
-        Start-Sleep -Milliseconds 20
+        Start-Sleep -Milliseconds 100
     }
 }
 function Use-Menu($menu, $item) {
@@ -78,22 +81,22 @@ $file = "$work\a.txt"
 function Read-File { try { [IO.File]::ReadAllText($file) } catch [IO.IOException] { '' } }
 [IO.File]::WriteAllText($file, "first line`r`n")
 Open-Window "`"$file`""
-Send-Text 'hello '
+Send-Text 'new '
 Expect 'the typed text' { $process.Refresh(); $process.MainWindowTitle -eq '*a.txt - TextForge' }
 Use-Menu 'File' 'Save'
-Expect 'saving' { (Read-File) -eq "hello first line`r`n" }
-Send-Text 'not saved '
+Expect 'saving' { (Read-File) -eq "new first line`r`n" }
+Send-Text 'lost '
 Start-Sleep 2
 # Pictures show the whole screen, so they are only taken on a build server.
 if ($env:CI) { Save-Picture 'windows' }
 
 # The process ends without a warning. Nothing may be lost.
 $process.Kill(); $process.WaitForExit()
-if ((Read-File) -like '*not saved*') { throw 'the file was changed without a command' }
+if ((Read-File) -like '*lost*') { throw 'the file was changed without a command' }
 Open-Window
 Expect 'the text that was not saved' { $process.Refresh(); $process.MainWindowTitle -eq '*a.txt - TextForge' }
 Use-Menu 'File' 'Save'
-Expect 'saving the restored text' { (Read-File) -eq "hello not saved first line`r`n" }
+Expect 'saving the restored text' { (Read-File) -eq "new lost first line`r`n" }
 
 # A second start hands its file over to the window that is already open.
 Set-Content "$work\b.txt" 'second'
